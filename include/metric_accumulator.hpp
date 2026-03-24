@@ -1,26 +1,13 @@
 #pragma once
-#include <unistd.h>
 
-#include <algorithm>
-#include <any>
-#include <array>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <filesystem>
-#include <fstream>
-#include <functional>
-#include <iostream>
+#include <memory>
 #include <ranges>
-#include <sstream>
+#include <stdexcept>
 #include <string>
-#include <variant>
+#include <unordered_map>
 #include <vector>
 
 #include "metric.hpp"
-
-namespace rv = std::ranges::views;
-namespace rs = std::ranges;
 
 namespace analyzer::metric_accumulator {
 
@@ -37,16 +24,20 @@ protected:
 struct MetricsAccumulator {
     template <typename Accumulator>
     void RegisterAccumulator(const std::string &metric_name, std::unique_ptr<Accumulator> acc) {
-        accumulators.emplace(metric_name, std::move(acc));
+        accumulators.emplace(metric_name, std::shared_ptr<IAccumulator>(std::move(acc)));
     }
+
     template <typename Accumulator>
     const Accumulator &GetFinalizedAccumulator(const std::string &metric_name) const {
-        auto metric_accululator = accumulators.at(metric_name);
-        metric_accululator->Finalize();
-        return dynamic_cast<const Accumulator&>(*metric_accululator);
+        const auto it = accumulators.find(metric_name);
+        if (it == accumulators.end()) {
+            throw std::runtime_error("Accumulator is not registered for metric '" + metric_name + "'");
+        }
+        it->second->Finalize();
+        return dynamic_cast<const Accumulator &>(*it->second);
     }
-    void AccumulateNextFunctionResults(const std::vector<metric::MetricResult> &metric_results) const;
 
+    void AccumulateNextFunctionResults(const std::vector<metric::MetricResult> &metric_results) const;
     void ResetAccumulators();
 
 private:

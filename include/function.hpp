@@ -34,7 +34,7 @@ struct Function {
 struct FunctionExtractor {
     std::vector<Function> Get(const analyzer::file::File &file);
 
-private:
+  private:
     struct Position {
         size_t line;
         size_t col;
@@ -58,4 +58,4 @@ private:
     std::string GetClassNameFromSource(const ClassInfo &class_info, const std::vector<std::string> &lines);
 };
 
-}  // namespace analyzer::function
+} // namespace analyzer::function
