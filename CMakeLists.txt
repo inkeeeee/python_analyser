@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.30)
+cmake_minimum_required(VERSION 3.28)
 project(analyzer VERSION 1.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
@@ -21,10 +21,10 @@ add_executable(${target} main.cpp)
 
 target_link_libraries(${target} 
     PRIVATE
+        file
         metric_accumulator
         metric
         cmd_options
-        #range-v3::range-v3
 )
 
 # BUILD_INTERFACE автоматически подключает include-пути всех библиотек, указанных в target_link_libraries для analyzer
